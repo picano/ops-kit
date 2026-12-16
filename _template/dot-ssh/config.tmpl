@@ -1,0 +1,9 @@
+# SSH config for {{PROJECT}} only. bin/ssh uses this file and no other.
+# Every host this project may reach must be listed here.
+UserKnownHostsFile {{ROOT}}/.ssh/known_hosts
+IdentitiesOnly yes
+
+# Host web-01
+#   HostName 10.0.0.11
+#   User deploy
+#   IdentityFile ~/.ssh/{{PROJECT}}_ed25519

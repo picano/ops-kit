@@ -1,0 +1,16 @@
+# direnv: loads for every folder of this project, including agent folders.
+# Run `direnv allow` once after each change.
+export OPS_PROJECT={{PROJECT}}
+export OPS_ROOT={{ROOT}}
+
+# bin/ssh and bin/scp use only this project's SSH config and known_hosts.
+PATH_add "$OPS_ROOT/bin"
+
+# Credentials for this project only. Uncomment what the project uses.
+export KUBECONFIG="$OPS_ROOT/.kube/config"
+# export AWS_PROFILE={{PROJECT}}
+# export AWS_REGION=ap-southeast-1
+# export GOOGLE_CLOUD_PROJECT=...
+
+# Secrets go in .envrc.local. It is not saved to git.
+source_env_if_exists .envrc.local

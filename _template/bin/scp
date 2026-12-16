@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Use only this project's SSH config, so an agent cannot reach hosts of another project by name.
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec /usr/bin/scp -F "$ROOT/.ssh/config" "$@"

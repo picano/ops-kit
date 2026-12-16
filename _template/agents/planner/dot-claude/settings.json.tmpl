@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "additionalDirectories": ["{{ROOT}}"],
+    "allow": [
+      "Read(/{{ROOT}}/**)",
+      "Edit(/{{ROOT}}/handoff/**)",
+      "Edit(/{{ROOT}}/status.md)",
+      "Bash(herdr pane list:*)",
+      "Bash(herdr agent read:*)",
+      "Bash(herdr agent wait:*)",
+      "Bash(herdr agent prompt:*)",
+      "Bash({{ROOT}}/agents/planner/bin/spawn-executor.sh:*)",
+      "Bash({{ROOT}}/bin/save-record.sh:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(herdr agent send-keys:*)",
+      "Bash(herdr pane run:*)",
+      "Read(/{{ROOT}}/.envrc.local)",
+      "Read(/{{ROOT}}/.ssh/**)",
+      "Read(/{{ROOT}}/.kube/**)"
+    ]
+  }
+}

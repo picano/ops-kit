@@ -1,0 +1,36 @@
+# Change Rules ({{PROJECT}})
+
+Shared by the planner and every executor. Role files can add rules, but never weaken these.
+
+## Risk tiers
+
+| Tier | Examples | Executor permission | Approval |
+|---|---|---|---|
+| `low` | status, logs, `terraform plan`, `ansible-playbook --check`, `kubectl diff`, reading files | allow | with the plan |
+| `medium` | a change on dev or staging, a service restart | ask | the user approves before the step |
+| `high` | any production change, DNS, firewall, IAM, secrets, databases, data | ask | the user sees the exact step first |
+| `never` | `terraform destroy`, deleting namespaces, volumes or databases, `rm -rf`, force push | deny | not done by an agent |
+
+If you are not sure about the tier, use the higher one.
+
+## Change pattern
+
+Every step that changes a system has five parts, in this order:
+
+1. **Pre-flight.** Prove the target. Run the checks for the target type and compare with the step:
+   - cloud: `aws sts get-caller-identity` (account and role)
+   - Kubernetes: `kubectl config current-context`
+   - server: `ssh <host> hostname`
+   If any value differs from the step, stop. Do not change anything.
+2. **Backup.** Save what you will change: the file, the config, the resource definition or a snapshot. Write the backup path in the result.
+3. **Change.** Make only the change in the step.
+4. **Verify.** Run the check that the step names. Compare with the expected result.
+5. **Rollback.** The step names its rollback before it runs. If Verify fails, run the rollback, stop, and report.
+
+## Records
+
+- Append one line per change command to `{{ROOT}}/ops-log.md`:
+  `<UTC time> | <agent> | <plan-id> step <n> | <target> | <command> | <result>`
+  Use `date -u +%Y-%m-%dT%H:%M:%SZ`. Append only. Never edit earlier lines.
+- Never write a secret (password, token, key, connection string) in a result, a log line or a commit. Write `<redacted>` instead.
+- The project folder is a git repo on GitHub. Records are saved with `bin/save-record.sh`, which scans for secrets before it commits and pushes.

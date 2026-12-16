@@ -1,0 +1,11 @@
+# Never saved to GitHub
+.envrc.local
+.ssh/
+.kube/
+repo/
+work/
+*.pem
+*.key
+*.p12
+.claude/settings.local.json
+agents/*/.claude/settings.local.json
