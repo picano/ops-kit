@@ -33,10 +33,31 @@ a Claude Code **planner** plans and keeps records, and Claude Code **executors**
 
 ```bash
 git clone <this repo> ~/ops-kit
-ln -s ~/ops-kit/new-project.sh ~/ops-kit/name-project-panes.sh ~/ops-kit/herdr-watcher.sh ~/bin/
+ln -sf ~/ops-kit/{new-project.sh,name-project-panes.sh,herdr-watcher.sh,watcher-ctl.sh} ~/bin/
 sudo apt install direnv jq      # and add the direnv hook to ~/.bashrc
 # optional, better secret scan: install gitleaks
 ```
+
+## Watcher
+
+The watcher tells the planner when an executor is done or blocked. It runs in the background, not in a tab.
+
+- The planner starts it: a `SessionStart` hook in `agents/planner/.claude/settings.json` runs
+  `watcher-ctl.sh start ops:<project>` each time the planner session starts. A second start does nothing.
+- It stops by itself 10 minutes after the planner pane is gone.
+- Control it by hand:
+
+```bash
+watcher-ctl.sh status  ops:<project>
+watcher-ctl.sh logs    ops:<project> -f
+watcher-ctl.sh pause   ops:<project>     # no notices while you talk to the planner
+watcher-ctl.sh resume  ops:<project>
+watcher-ctl.sh stop    ops:<project>
+watcher-ctl.sh list
+```
+
+- Optional: `herdr-watcher@.service` runs it as a systemd user service instead.
+  Use one method per profile, not both.
 
 ## New project
 

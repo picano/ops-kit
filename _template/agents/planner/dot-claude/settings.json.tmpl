@@ -1,6 +1,8 @@
 {
   "permissions": {
-    "additionalDirectories": ["{{ROOT}}"],
+    "additionalDirectories": [
+      "{{ROOT}}"
+    ],
     "allow": [
       "Read(/{{ROOT}}/**)",
       "Edit(/{{ROOT}}/handoff/**)",
@@ -19,6 +21,18 @@
       "Read(/{{ROOT}}/.envrc.local)",
       "Read(/{{ROOT}}/.ssh/**)",
       "Read(/{{ROOT}}/.kube/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "w=\"$HOME/bin/watcher-ctl.sh\"; [ -x \"$w\" ] && \"$w\" start ops:{{PROJECT}} || true"
+          }
+        ]
+      }
     ]
   }
 }

@@ -68,6 +68,7 @@ Project $PROJECT is ready at $ROOT. Next:
 4. Herdr: one workspace for $PROJECT, then in separate tabs:
      cd $ROOT/agents/planner  && claude
      cd $ROOT/agents/executor && claude --model sonnet
-     herdr-watcher.sh ops:$PROJECT
+   The planner starts its watcher in the background (SessionStart hook).
+   Check it with: watcher-ctl.sh status ops:$PROJECT
 5. Names: name-project-panes.sh $PROJECT
 NEXT

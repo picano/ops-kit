@@ -55,6 +55,15 @@ SETTLE_SECONDS=20         # collect finishes that happen close together
 MAX_NOTICES_PER_HOUR=12   # loop guard: stop if the agents ping-pong
 STATE_DIR="$HOME/.cache/herdr-watcher/${PROFILE//:/-}"
 mkdir -p "$STATE_DIR"
+TARGET_GONE_EXIT_SECONDS=600  # exit when the coordinator pane is gone this long
+
+# One watcher per profile. watcher-ctl.sh and the SessionStart hook rely on this.
+exec 9>"$STATE_DIR/lock"
+if ! flock -n 9; then echo "another watcher already runs for $PROFILE" >&2; exit 0; fi
+echo $$ > "$STATE_DIR/pid"
+echo "$PROFILE" > "$STATE_DIR/profile"
+trap 'rm -f "$STATE_DIR/pid"' EXIT
+trap 'exit 0' TERM INT
 
 command -v jq >/dev/null || { echo "ERROR: jq is missing" >&2; exit 1; }
 
@@ -63,7 +72,7 @@ send_notice() {  # $1 = target pane id, $2 = text
   herdr agent prompt "$1" "$2" >/dev/null
 }
 
-log() { printf '%s %s\n' "$(date -u +%H:%M:%SZ)" "$*"; }
+log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 
 declare -A last          # pane_id -> last seen status
 pending=()               # "pane_id|cwd|status" lines waiting to be sent
@@ -93,19 +102,29 @@ while true; do
       '.result.panes[] | select(.agent != null and (.cwd | test($re))) | [.pane_id, .cwd, .agent_status] | @tsv' \
       <<<"$panes")
 
+  # Is the coordinator still there? Exit when it is gone too long.
+  now=$(date +%s)
+  target=$(jq -r --arg c "$TARGET_CWD" \
+    '[.result.panes[] | select(.cwd==$c and .agent!=null)][0] | "\(.pane_id)\t\(.agent_status)"' <<<"$panes")
+  tpid="${target%%$'\t'*}"; tstatus="${target##*$'\t'}"
+  if [[ -z "$tpid" || "$tpid" == null ]]; then
+    (( ${gone_since:-0} == 0 )) && gone_since=$now && log "coordinator pane not found"
+    if (( now - gone_since >= TARGET_GONE_EXIT_SECONDS )); then
+      log "coordinator gone for ${TARGET_GONE_EXIT_SECONDS}s; watcher exits"; exit 0
+    fi
+  else
+    gone_since=0
+  fi
+
   # Send when: something is pending, it settled, coordinator is free, not paused.
   if (( ${#pending[@]} > 0 )); then
-    now=$(date +%s)
-    target=$(jq -r --arg c "$TARGET_CWD" \
-      '[.result.panes[] | select(.cwd==$c and .agent!=null)][0] | "\(.pane_id)\t\(.agent_status)"' <<<"$panes")
-    tpid="${target%%$'\t'*}"; tstatus="${target##*$'\t'}"
 
     has_blocked=0; for p in "${pending[@]}"; do [[ "$p" == *"|blocked" ]] && has_blocked=1; done
 
     if [[ -f "$STATE_DIR/pause" ]]; then
       :
     elif [[ -z "$tpid" || "$tpid" == null ]]; then
-      log "coordinator pane not found; keep ${#pending[@]} pending"
+      :                                           # coordinator missing; keep pending
     elif (( has_blocked == 0 && now - first_pending_at < SETTLE_SECONDS )); then
       :
     elif [[ "$tstatus" != idle && "$tstatus" != done ]]; then

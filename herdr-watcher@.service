@@ -1,0 +1,18 @@
+# Optional: run the watcher as a systemd user service that restarts on failure
+# and starts at login. One instance per profile, for example:
+#   cp herdr-watcher@.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now 'herdr-watcher@forensics:kalsel'
+# Use either this service or watcher-ctl.sh for a profile, not both.
+# The herdr CLI must reach the Herdr server from here; check with:
+#   journalctl --user -u 'herdr-watcher@forensics:kalsel' -n 20
+[Unit]
+Description=Herdr watcher for %I
+
+[Service]
+ExecStart=%h/bin/herdr-watcher.sh %I
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

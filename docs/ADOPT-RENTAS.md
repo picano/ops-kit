@@ -16,7 +16,7 @@ so a move breaks `--resume` and Remote Control.
 | `status.md` | Adopt | One per worker. It protects context against a crash or `/clear`. |
 | `ops-log.md` | Adopt | One per worker repo, same line format. |
 | Prefixed agent names | Adopt | `rentas-orchestrator`, `rentas-devops`, ... |
-| Watcher | Already used | Update the names in the `rentas` profile. |
+| Watcher | Adopt | Run it in the background: add a `SessionStart` hook to `/data/RENTAS/orchestrator/.claude/settings.json` that runs `watcher-ctl.sh start rentas`. Close the watcher tab. |
 | Planner role | Skip | The orchestrator keeps its role and `CLAUDE.md`. |
 | Executors + spawn script | Optional | Only for one-off parallel tasks, in `/data/RENTAS/executor`. |
 | `new-project.sh` | Skip | RENTAS exists already. |
